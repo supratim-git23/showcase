@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Item gallery</title>
+<style>
+:root{--ink:#17233c;--bg:#f3f5f8;--card:#fff;--sale:#d7263d;--sun:#ffd23f;--mute:#5b6478}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+.wrap{max-width:1100px;margin:auto;padding:0 20px}
+.strip{background:var(--sun);text-align:center;padding:8px;font-weight:600}
+header{background:var(--ink);color:#fff;padding:18px 0}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+h1{font-size:2rem}
+nav a{color:#fff;text-decoration:none;margin-right:18px}
+section{padding-top:48px}
+h2{font-size:1.6rem;margin-bottom:16px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.card{background:var(--card);border:1px solid #dde1e8;border-radius:8px;overflow:hidden}
+.card div{padding:12px}
+img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+button{font:inherit;cursor:pointer;border:0;border-radius:6px;padding:8px 16px;background:var(--ink);color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid var(--sun)}
+.shot{padding:0;background:none}
+.deal{background:var(--sale);color:#fff;border-radius:12px;padding:32px;display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
+.deal h2{font-size:2.4rem;margin:0}
+#timer{font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums}
+.price{font-size:1.2rem;font-weight:700;color:var(--sale)}
+s{color:var(--mute);margin-left:8px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filters button[aria-pressed="false"]{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+input{font:inherit;padding:8px 12px;border:1px solid #aab;border-radius:6px;max-width:100%}
+dialog{margin:auto;border:0;border-radius:8px;padding:12px;width:min(90vw,700px)}
+footer{margin-top:56px;padding:24px;background:var(--ink);color:#fff;text-align:center}
+</style>
+</head>
+<body>
+<div class="strip">Season sale: up to 50% off. Use code SAVE10 for an extra 10%.</div>
+<header><div class="wrap">
+  <h1>Item gallery</h1>
+  <nav><a href="#about">About</a><a href="#gallery">Gallery</a><a href="#products">Products</a><a href="#offers">Offers</a></nav>
+  <button id="cart">Cart (0)</button>
+</div></header>
+
+<main class="wrap">
+  <section>
+    <div class="deal">
+      <div><h2>Deal of the day</h2><p>Wireless headphones at half price.</p></div>
+      <div><p>Ends at midnight</p><div id="timer"></div></div>
+    </div>
+  </section>
+
+  <section id="about">
+    <h2>Description</h2>
+    <p>Welcome to Item gallery, your store for electronics, fashion and home essentials. Browse the pictures, compare prices and add your favourites to the cart. New offers arrive every week.</p>
+  </section>
+
+  <section id="gallery">
+    <h2>Picture gallery</h2>
+    <div class="grid" id="shots"></div>
+  </section>
+
+  <section id="products">
+    <h2>Commodities</h2>
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="list"></div>
+  </section>
+
+  <section id="offers">
+    <h2>Offers</h2>
+    <div class="grid">
+      <div class="card"><div><h3>Buy 2, get 1 free</h3><p>On all fashion items.</p></div></div>
+      <div class="card"><div><h3>Free delivery</h3><p>On orders above $50.</p></div></div>
+      <div class="card"><div><h3>Easy returns</h3><p>Return within 7 days.</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Get sale alerts</h2>
+    <form id="news"><input type="email" placeholder="Your email" aria-label="Email" required> <button>Subscribe</button></form>
+    <p id="msg" role="status"></p>
+  </section>
+</main>
+
+<footer>© 2026 Item gallery. support@example.com</footer>
+<dialog id="zoom"><img alt=""><form method="dialog"><button>Close</button></form></dialog>
+
+<script>
+const CURRENCY = "$";
+// Add your own photo as image:"photos/name.jpg"
+const products = [
+  {name:"Wireless headphones", cat:"Electronics", price:40, was:80, icon:"🎧"},
+  {name:"Smart watch", cat:"Electronics", price:65, was:99, icon:"⌚"},
+  {name:"Running shoes", cat:"Fashion", price:45, was:70, icon:"👟"},
+  {name:"Backpack", cat:"Fashion", price:28, was:40, icon:"🎒"},
+  {name:"Coffee mug", cat:"Home", price:8, was:12, icon:"☕"},
+  {name:"Desk lamp", cat:"Home", price:22, was:35, icon:"💡"}
+];
+const $ = id => document.getElementById(id);
+const src = p => p.image || "data:image/svg+xml," + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#dfe6f2"/><text x="200" y="190" font-size="110" text-anchor="middle">${p.icon}</text></svg>`);
+
+products.forEach(p => {
+  const b = document.createElement("button");
+  b.className = "shot card";
+  b.innerHTML = `<img src="${src(p)}" alt="${p.name}">`;
+  b.onclick = () => { const i = $("zoom").querySelector("img"); i.src = src(p); i.alt = p.name; $("zoom").showModal(); };
+  $("shots").append(b);
+});
+
+let count = 0;
+function show(cat){
+  $("list").innerHTML = "";
+  products.filter(p => cat === "All" || p.cat === cat).forEach(p => {
+    const el = document.createElement("article");
+    el.className = "card";
+    el.innerHTML = `<img src="${src(p)}" alt="${p.name}"><div><h3>${p.name}</h3>
+      <p><span class="price">${CURRENCY}${p.price}</span><s>${CURRENCY}${p.was}</s> ${Math.round((1-p.price/p.was)*100)}% off</p>
+      <button>Add to cart</button></div>`;
+    el.querySelector("button").onclick = () => $("cart").textContent = `Cart (${++count})`;
+    $("list").append(el);
+  });
+  [...$("filters").children].forEach(b => b.setAttribute("aria-pressed", b.textContent === cat));
+}
+["All", ...new Set(products.map(p => p.cat))].forEach(c => {
+  const b = document.createElement("button");
+  b.textContent = c;
+  b.onclick = () => show(c);
+  $("filters").append(b);
+});
+show("All");
+
+function tick(){
+  const now = new Date(), end = new Date(now); end.setHours(24,0,0,0);
+  const s = Math.floor((end - now)/1000);
+  $("timer").textContent = [s/3600, s%3600/60, s%60].map(n => String(Math.floor(n)).padStart(2,"0")).join(":");
+}
+tick(); setInterval(tick, 1000);
+
+$("news").onsubmit = e => { e.preventDefault(); $("msg").textContent = "Thanks for subscribing."; e.target.reset(); };
+</script>
+</body>
+</html>
